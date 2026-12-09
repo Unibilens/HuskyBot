@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/logo.png" alt="Husky Bot" width="120" />
+
 # Husky Bot
 
 A free, modern, powerful, and feature-rich Discord activity tracking and leveling bot.
