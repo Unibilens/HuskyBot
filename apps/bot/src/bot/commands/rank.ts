@@ -19,7 +19,6 @@ import {
 } from 'discord.js';
 import type { TFunction } from 'i18next';
 import { command } from '#bot/commands.ts';
-import { renderRankCard } from '#bot/util/rankImage.ts';
 import {
   fetchGuildMemberScores,
   fetchGuildMemberStatistics,
@@ -28,6 +27,7 @@ import {
   getGuildMemberTopChannels,
 } from '#bot/models/rankModel.ts';
 import { requireUserId } from '#bot/util/predicates.ts';
+import { renderRankCard } from '#bot/util/rankImage.ts';
 import { ComponentKey, component } from '#bot/util/registry/component.ts';
 import { assertUnreachable } from '#bot/util/typescript.ts';
 import { emoji } from '#const/config.ts';
@@ -88,7 +88,11 @@ export default command({
         const err = _err as DiscordAPIError;
         if (err.code === RESTJSONErrorCodes.UnknownMessage)
           client.logger.debug({ interaction }, '/rank tried to update unknown message');
-        else client.logger.warn({ interaction, err }, '/rank failed to update message on cache cleanup');
+        else
+          client.logger.warn(
+            { interaction, err },
+            '/rank failed to update message on cache cleanup',
+          );
       }
     };
     setTimeout(cleanCache, 5 * 60 * 1_000);
@@ -491,7 +495,7 @@ function getStatisticStrings(
       positions.textMessage !== null
         ? `${emoji('message')} ${stats.textMessage[time]} (#${positions.textMessage})`
         : // don't show the rank if it's 0
-        `${emoji('message')} ${stats.textMessage[time]}`,
+          `${emoji('message')} ${stats.textMessage[time]}`,
     );
   }
   if (myGuild.db.voiceXp) {
@@ -511,15 +515,15 @@ function getStatisticStrings(
   if (myGuild.db.voteXp) {
     scoreStrings.push(
       positions.vote !== null
-        ? `${myGuild.db.voteEmote} ${stats.vote[time]} (#${positions.vote})`
-        : `${myGuild.db.voteEmote} ${stats.vote[time]}`,
+        ? `${emoji('heart')} ${stats.vote[time]} (#${positions.vote})`
+        : `${emoji('heart')} ${stats.vote[time]}`,
     );
   }
   if (myGuild.db.bonusXp) {
     scoreStrings.push(
       positions.bonus !== null
-        ? `${myGuild.db.bonusEmote} ${stats.bonus[time]} (#${positions.bonus})`
-        : `${myGuild.db.bonusEmote} ${stats.bonus[time]}`,
+        ? `${emoji('bonus')} ${stats.bonus[time]} (#${positions.bonus})`
+        : `${emoji('bonus')} ${stats.bonus[time]}`,
     );
   }
 

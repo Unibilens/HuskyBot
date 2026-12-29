@@ -113,7 +113,13 @@ export async function produceToplistMessage(
   const activeMembers: (GuildMemberRank & { name: string; isMember: boolean })[] = [];
 
   while (activeMembers.length < targetCount) {
-    const ranks = await getGuildMemberRanks(guild, 'totalScore', 'alltime', offset, offset + batchSize - 1);
+    const ranks = await getGuildMemberRanks(
+      guild,
+      'totalScore',
+      'alltime',
+      offset,
+      offset + batchSize - 1,
+    );
     if (!ranks || ranks.length === 0) break;
 
     const ranksWithNames = await getGuildMemberNamesWithRanks(guild, ranks);
@@ -160,7 +166,16 @@ export async function produceToplistMessage(
           textDisplay(`# Leaderboard • ${guild.name}`),
           { type: ComponentType.Separator },
           ...memberRanksWithNames.map((rank, i) => {
-            const header = `### \\#${i + 1} ${rank.name} ${emoji('level')}${Math.floor(rank.levelProgression)}`;
+            const position = i + 1;
+            const rankBadge =
+              position === 1
+                ? emoji('crown_gold')
+                : position === 2
+                  ? emoji('crown_silver')
+                  : position === 3
+                    ? emoji('crown_bronze')
+                    : `\\#${position}`;
+            const header = `### ${rankBadge} ${rank.name} ${emoji('level')}${Math.floor(rank.levelProgression)}`;
             const getScoreString = (type: StatType) => {
               if (type === 'textMessage' && cachedGuild.db.textXp)
                 return `${emoji('message')} ${rank.textMessage}`;
@@ -168,10 +183,9 @@ export async function produceToplistMessage(
                 return `${emoji('voice')} ${fct.formatVoiceTime(rank.voiceMinute)}`;
               if (type === 'invite' && cachedGuild.db.inviteXp)
                 return `${emoji('invite')} ${rank.invite}`;
-              if (type === 'vote' && cachedGuild.db.voteXp)
-                return `${cachedGuild.db.voteEmote} ${rank.vote}`;
+              if (type === 'vote' && cachedGuild.db.voteXp) return `${emoji('heart')} ${rank.vote}`;
               if (type === 'bonus' && cachedGuild.db.bonusXp)
-                return `${cachedGuild.db.bonusEmote} ${rank.bonus}`;
+                return `${emoji('bonus')} ${rank.bonus}`;
               return null;
             };
 

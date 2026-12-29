@@ -144,6 +144,7 @@ export const botKeys = keys.pick({
 export const apiConfig = config.pick({
   patreon: true,
   disablePatreon: true,
+  emoji: true,
 });
 
 export const apiKeys = keys.pick({

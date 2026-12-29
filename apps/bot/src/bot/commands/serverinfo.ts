@@ -206,11 +206,12 @@ const general: Window = {
 
     const generalValue = [
       `Tracking since: <t:${cachedGuild.db.addDate}:D>`,
-      `Tracking stats: ${(cachedGuild.db.textXp ? `${emoji('message')} ` : '') +
-      (cachedGuild.db.voiceXp ? `${emoji('voice')} ` : '') +
-      (cachedGuild.db.inviteXp ? `${emoji('invite')} ` : '') +
-      (cachedGuild.db.voteXp ? `${cachedGuild.db.voteEmote} ` : '') +
-      (cachedGuild.db.bonusXp ? `${cachedGuild.db.bonusEmote} ` : '')
+      `Tracking stats: ${
+        (cachedGuild.db.textXp ? `${emoji('message')} ` : '') +
+        (cachedGuild.db.voiceXp ? `${emoji('voice')} ` : '') +
+        (cachedGuild.db.inviteXp ? `${emoji('invite')} ` : '') +
+        (cachedGuild.db.voteXp ? `${cachedGuild.db.voteEmote} ` : '') +
+        (cachedGuild.db.bonusXp ? `${cachedGuild.db.bonusEmote} ` : '')
       }`,
       `Notify levelup: ${notifyLevelupType}`,
       `Include levelup message: ${yesno(cachedGuild.db.notifyLevelupWithRole)}`,
@@ -499,13 +500,13 @@ const xpsettings: Window = {
         [
           `**${getRoleMention(interaction.guild.roles.cache, r.roleId)}**`,
           r.xpPerTextMessage > 0 &&
-          `${r.xpPerTextMessage} XP per textmessage (**${relativeValue(r, 'xpPerTextMessage')}x** the default)`,
+            `${r.xpPerTextMessage} XP per textmessage (**${relativeValue(r, 'xpPerTextMessage')}x** the default)`,
           r.xpPerVoiceMinute > 0 &&
-          `${r.xpPerVoiceMinute} XP per voiceminute (**${relativeValue(r, 'xpPerVoiceMinute')}x** the default)`,
+            `${r.xpPerVoiceMinute} XP per voiceminute (**${relativeValue(r, 'xpPerVoiceMinute')}x** the default)`,
           r.xpPerVote > 0 &&
-          `${r.xpPerVote} XP per ${cachedGuild.db.voteTag} (**${relativeValue(r, 'xpPerVote')}x** the default)`,
+            `${r.xpPerVote} XP per ${cachedGuild.db.voteTag} (**${relativeValue(r, 'xpPerVote')}x** the default)`,
           r.xpPerInvite > 0 &&
-          `${r.xpPerInvite} XP per invite (**${relativeValue(r, 'xpPerInvite')}x** the default)`,
+            `${r.xpPerInvite} XP per invite (**${relativeValue(r, 'xpPerInvite')}x** the default)`,
         ]
           .filter((x) => x !== false)
           .join('\n'),

@@ -29,7 +29,7 @@ import {
   component,
 } from '#bot/util/registry/component.ts';
 import { assertUnreachable } from '#bot/util/typescript.ts';
-import { emoji } from '#const/config.ts';
+import { emoji, emojiId } from '#const/config.ts';
 import { type StatTimeInterval, type StatType, statTimeIntervals } from '#models/types/enums.ts';
 import fct, { type Pagination } from '../../util/fct.ts';
 import { type GuildModel, getGuildModel } from '../models/guild/guildModel.ts';
@@ -302,6 +302,7 @@ async function generateChannelMembers(
 
   for (let i = 0; i < ranksWithNames.length; i++) {
     const rank = ranksWithNames[i];
+    const position = startIndex + i + 1;
 
     const value =
       type === 'voiceMinute'
@@ -310,7 +311,7 @@ async function generateChannelMembers(
 
     embed.fields = [
       ...(embed.fields ?? []),
-      { name: `#${startIndex + i + 1}  ${rank.name}`, value, inline: true },
+      { name: `${getRankBadge(position)} ${rank.name}`, value, inline: true },
     ];
   }
 
@@ -460,10 +461,9 @@ async function generateGuildMembers(
         return `${emoji('voice')} ${fct.formatVoiceTime(memberRank.voiceMinute)}`;
       if (type === 'invite' && cachedGuild.db.inviteXp)
         return `${emoji('invite')} ${memberRank.invite}`;
-      if (type === 'vote' && cachedGuild.db.voteXp)
-        return `${cachedGuild.db.voteEmote} ${memberRank.vote}`;
+      if (type === 'vote' && cachedGuild.db.voteXp) return `${emoji('heart')} ${memberRank.vote}`;
       if (type === 'bonus' && cachedGuild.db.bonusXp)
-        return `${cachedGuild.db.bonusEmote} ${memberRank.bonus}`;
+        return `${emoji('bonus')} ${memberRank.bonus}`;
       return null;
     };
 
@@ -477,14 +477,15 @@ async function generateGuildMembers(
 
     const getFieldScoreString = (type: StatType | 'totalScore' | 'allScores') => {
       if (type === 'totalScore') return '';
-      if (type === 'allScores') return `🔸 ${scoreStrings.join(' | ')}`;
-      return `🔸 ${getScoreString(type)}`;
+      if (type === 'allScores') return `${emoji('dot')} ${scoreStrings.join(' | ')}`;
+      return `${emoji('dot')} ${getScoreString(type)}`;
     };
 
+    const position = startIndex + i + 1;
     embed.fields = [
       ...(embed.fields ?? []),
       {
-        name: `**#${startIndex + i + 1} ${memberRank.name}** ${emoji('level')}${Math.floor(
+        name: `**${getRankBadge(position)} ${memberRank.name}** ${emoji('level')}${Math.floor(
           memberRank.levelProgression,
         )}`,
         value: `Total: ${memberRank.totalScore} XP ${getFieldScoreString(state.orderType)}`,
@@ -497,6 +498,13 @@ async function generateGuildMembers(
     embeds: [embed],
     components: getMembersComponents(state, disabled),
   };
+}
+
+function getRankBadge(position: number): string {
+  if (position === 1) return emoji('crown_gold');
+  if (position === 2) return emoji('crown_silver');
+  if (position === 3) return emoji('crown_bronze');
+  return `#${position}`;
 }
 
 function getGlobalComponents(
@@ -550,7 +558,7 @@ function getPaginationComponents(
   return actionrow([
     {
       type: ComponentType.Button,
-      emoji: { name: '⬅' },
+      emoji: { id: emojiId('arrow_left') },
       customId: pageButton.instanceId({
         data: { page: state.page - 1 },
         predicate: state.componentPredicate,
@@ -567,7 +575,7 @@ function getPaginationComponents(
     },
     {
       type: ComponentType.Button,
-      emoji: { name: '➡️' },
+      emoji: { id: emojiId('arrow_right') },
       customId: pageButton.instanceId({
         data: { page: state.page + 1 },
         predicate: state.componentPredicate,

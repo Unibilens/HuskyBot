@@ -12,6 +12,7 @@ import { actionrow, useConfirm } from '#bot/util/component.ts';
 import { handleResetCommandsCooldown } from '#bot/util/cooldownUtil.ts';
 import { requireUser } from '#bot/util/predicates.ts';
 import { component } from '#bot/util/registry/component.ts';
+import { emojiId } from '#const/config.ts';
 
 type Table = 'textMessage' | 'voiceMinute' | 'vote' | 'invite' | 'bonus';
 
@@ -22,7 +23,10 @@ export default command({
       interaction.channel &&
       !interaction.member.permissionsIn(interaction.channel).has(PermissionFlagsBits.ManageGuild)
     ) {
-      await interaction.reply({ content: t('missing.manageServer'), flags: MessageFlags.Ephemeral });
+      await interaction.reply({
+        content: t('missing.manageServer'),
+        flags: MessageFlags.Ephemeral,
+      });
       return;
     }
 
@@ -38,28 +42,27 @@ export default command({
           {
             label: t('reset.server.messages'),
             value: 'textMessage',
-            emoji: { name: '✍️' },
+            emoji: { id: emojiId('message') },
           },
           {
             label: t('reset.server.voicetime'),
             value: 'voiceMinute',
-            emoji: { name: '🎙️' },
+            emoji: { id: emojiId('voice') },
           },
           {
             label: t('reset.server.votes'),
             value: 'vote',
-            // TODO: emoji: cachedGuild.db.voteEmote,
-            emoji: { name: '❤️' },
+            emoji: { id: emojiId('heart') },
           },
           {
             label: t('reset.server.invites'),
             value: 'invite',
-            emoji: { name: '✉️' },
+            emoji: { id: emojiId('invite') },
           },
           {
             label: t('reset.server.bonus'),
             value: 'bonus',
-            emoji: { name: '⭐' },
+            emoji: { id: emojiId('bonus') },
           },
         ] satisfies { value: Table; [k: string]: unknown }[],
         maxValues: 5,
@@ -86,12 +89,12 @@ const xpTypeselect = component({
       new ButtonBuilder()
         .setCustomId(confirmButton.instanceId({ predicate, data: { tables: values } }))
         .setLabel(t('reset.server.reset'))
-        .setEmoji('✅')
+        .setEmoji(emojiId('yes'))
         .setStyle(ButtonStyle.Danger),
       new ButtonBuilder()
         .setCustomId(denyButton.instanceId({ predicate }))
         .setLabel(t('reset.server.cancel'))
-        .setEmoji('❎')
+        .setEmoji(emojiId('no'))
         .setStyle(ButtonStyle.Secondary),
     );
 

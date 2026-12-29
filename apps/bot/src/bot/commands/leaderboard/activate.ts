@@ -31,7 +31,7 @@ export default command({
                 },
                 PREMIUM_BUTTON,
               ),
-              textDisplay(`### ${emoji('activityrank')} Thank you for your support!`),
+              textDisplay(`### ${emoji('Husky')} Thank you for your support!`),
             ],
             { accentColor: 0x36608e },
           ),

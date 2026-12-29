@@ -1,35 +1,74 @@
-[activityrank]
-path = "emoji/logo-128.png"
+[Husky]
+path = "emoji-new/logo-128.png"
 
 [level]
-path = "emoji/level-128.png"
+path = "emoji-new/level-128.png"
 
 [yes]
-path = "emoji/yes.png"
+path = "emoji-new/yes.png"
 
 [no]
-path = "emoji/no.png"
+path = "emoji-new/no.png"
 
 [deleteduser]
-path = "emoji/deleted-user.png"
+path = "emoji-new/deleted-user.png"
 
 [deletedchannel]
-path = "emoji/deleted-channel.png"
+path = "emoji-new/deleted-channel.png"
 
 [message]
-path = "emoji/message.png"
+path = "emoji-new/message.png"
 
 [voice]
-path = "emoji/voice.png"
+path = "emoji-new/voice.png"
 
 [invite]
-path = "emoji/invite.png"
+path = "emoji-new/invite.png"
 
-[upvote]
-path = "emoji/upvote.png"
+[heart]
+path = "emoji-new/heart.png"
 
 [bonus]
-path = "emoji/bonus.png"
+path = "emoji-new/bonus.png"
 
 [store]
-path = "emoji/store.png"
+path = "emoji-new/store.png"
+
+[crown_gold]
+path = "emoji-new/crown-gold.png"
+
+[crown_silver]
+path = "emoji-new/crown-silver.png"
+
+[crown_bronze]
+path = "emoji-new/crown-bronze.png"
+
+[warning]
+path = "emoji-new/warning.png"
+
+[arrow_left]
+path = "emoji-new/arrow-left.png"
+
+[arrow_right]
+path = "emoji-new/arrow-right.png"
+
+[cooldown]
+path = "emoji-new/cooldown.png"
+
+[refresh]
+path = "emoji-new/refresh.png"
+
+[search]
+path = "emoji-new/search.png"
+
+[dot]
+path = "emoji-new/dot.png"
+
+[settings]
+path = "emoji-new/settings.png"
+
+[types]
+path = "emoji-new/types.png"
+
+[gift]
+path = "emoji-new/gift.png"

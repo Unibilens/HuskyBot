@@ -1,7 +1,5 @@
-import { createWriteStream } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join as joinPath } from 'node:path';
-import type { Writable } from 'node:stream';
 import * as p from '@clack/prompts';
 import { Command, Option } from 'clipanion';
 import pc from 'picocolors';
@@ -16,7 +14,8 @@ export class EmojiDeployCommand extends ConfigurableCommand2 {
   static override usage = Command.Usage({
     category: 'Deploy',
     description: "Update the bot's Bot Emoji.",
-    details: 'Reading from `packages/assets/emoji`, allows creation and deletion of Bot Emoji.',
+    details:
+      'Reading from `packages/assets/manifest.toml`, allows creation and deletion of Bot Emoji.',
   });
 
   outputFile = Option.String('-o,--output', {
@@ -27,7 +26,7 @@ export class EmojiDeployCommand extends ConfigurableCommand2 {
 
   updateConfig = Option.Boolean('-u,--update,--update-cfg', {
     required: false,
-    description: 'Whether to update the IDs in `config/emoji.json`.',
+    description: 'Whether to update the IDs in `config/config.json`.',
   });
 
   override async execute() {
@@ -43,22 +42,10 @@ export class EmojiDeployCommand extends ConfigurableCommand2 {
 
     const botInfo = await api.applications.getCurrent();
 
-    let outputStream: Writable;
-    let outputDisplay: string;
-
-    if (this.outputFile) {
-      if (this.outputFile.trim() === '-') {
-        outputStream = process.stdout;
-        outputDisplay = 'stdout';
-      } else {
-        outputStream = createWriteStream(this.outputFile);
-        outputDisplay = this.outputFile;
-      }
-    } else {
-      const outputFile = joinPath(workspaceRoot, 'apps/bot/src/const/emoji.generated.ts');
-      outputStream = createWriteStream(outputFile);
-      outputDisplay = outputFile;
-    }
+    const isStdout = Boolean(this.outputFile && this.outputFile.trim() === '-');
+    const outputDisplay = isStdout
+      ? 'stdout'
+      : (this.outputFile ?? joinPath(workspaceRoot, 'apps/bot/src/const/emoji.generated.ts'));
 
     spin.stop('Loading...complete');
 
@@ -155,14 +142,15 @@ export class EmojiDeployCommand extends ConfigurableCommand2 {
       p.log.success(`Recreated ${edit.length} emoji${plural(edit.length)}`);
     }
 
-    outputStream.write(
-      [
-        `/* 🛠️ This file was generated with \`activityrank emoji deploy\` on ${new Date().toDateString()}. */\n\n`,
-        `export type EmojiNames = ${[...awaitedEmojiNames].map((n) => `'${n}'`).join(' | ')};\n`,
-      ].join('\n'),
-    );
+    const generatedContent = [
+      `/* 🛠️ This file was generated with \`Husky emoji deploy\` on ${new Date().toDateString()}. */\n`,
+      `export type EmojiNames = ${[...awaitedEmojiNames].map((n) => `'${n}'`).join(' | ')};\n`,
+    ].join('\n');
 
-    if (outputDisplay === 'stdout') {
+    if (isStdout) {
+      process.stdout.write(generatedContent);
+    } else {
+      await writeFile(outputDisplay, generatedContent);
       await formatFile(outputDisplay);
     }
 
@@ -172,9 +160,9 @@ export class EmojiDeployCommand extends ConfigurableCommand2 {
     }
     p.log.success(`Emoji typings written to ${pc.gray(outputDisplay)}`);
 
-    const emojiFilePath = joinPath(workspaceRoot, 'config/emoji.json');
-    const emojiFile = (await readFile(emojiFilePath)).toString();
-    const emojiFileData = JSON.parse(emojiFile);
+    const configFilePath = joinPath(workspaceRoot, 'config/config.json');
+    const configFile = (await readFile(configFilePath)).toString();
+    const configFileData = JSON.parse(configFile);
 
     const currentEmojis = await api.applications.getEmojis(botInfo.id);
     const currentEmojiNames = currentEmojis.items.map((e) => {
@@ -186,9 +174,11 @@ export class EmojiDeployCommand extends ConfigurableCommand2 {
       return a.length === b.length && a.every((v, i) => v === b[i]);
     }
 
-    if (!arraysAreEqual([...Object.keys(emojiFileData)].sort(), currentEmojiNames.sort())) {
+    if (
+      !arraysAreEqual([...Object.keys(configFileData.emoji ?? {})].sort(), currentEmojiNames.sort())
+    ) {
       p.log.warn(
-        'The keys listed in `config/emoji.json` are different from those currently in the bot.',
+        'The keys listed in `config/config.json` are different from those currently in the bot.',
       );
       const confirm = await p.confirm({
         message: 'Are you sure you would like to continue?',
@@ -200,13 +190,11 @@ export class EmojiDeployCommand extends ConfigurableCommand2 {
       }
     }
 
-    await writeFile(
-      emojiFilePath,
-      JSON.stringify(Object.fromEntries(currentEmojis.items.map((e) => [e.name, e.id])), null, 2),
-    );
-    await formatFile(emojiFilePath);
+    configFileData.emoji = Object.fromEntries(currentEmojis.items.map((e) => [e.name, e.id]));
+    await writeFile(configFilePath, JSON.stringify(configFileData, null, 2));
+    await formatFile(configFilePath);
 
-    p.outro(`Emoji IDs written to ${pc.gray('config/emoji.json')}`);
+    p.outro(`Emoji IDs written to ${pc.gray('config/config.json')}`);
   }
 
   async loadEmojiManifest(workspaceRoot: string) {

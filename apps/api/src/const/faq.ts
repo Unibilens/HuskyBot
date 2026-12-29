@@ -1,4 +1,4 @@
-import { keys } from '#const/config.ts';
+import { config, keys } from '#const/config.ts';
 
 export interface FAQEntry {
   id: number;
@@ -239,11 +239,11 @@ export default [
     id: 21,
     title: 'What are the different Stats/Emojis?',
     desc:
-      '<:message:1532436053535883384> = Textmessages<br>' +
-      '<:voice:1532436020086308934> = Voicetime (shown in hours)<br>' +
-      '<:invite:1532435969075318974> = Invites (see FAQ nr. 22)<br>' +
-      '<:upvote:1392642771126583430> = likes (see FAQ nr. 17)<br>' +
-      '<:bonus:1392642772300726514> = Bonus (give/take or Bonustime)',
+      `<:message:${config.emoji.message}> = Textmessages<br>` +
+      `<:voice:${config.emoji.voice}> = Voicetime (shown in hours)<br>` +
+      `<:invite:${config.emoji.invite}> = Invites (see FAQ nr. 22)<br>` +
+      `<:heart:${config.emoji.heart}> = likes (see FAQ nr. 17)<br>` +
+      `<:bonus:${config.emoji.bonus}> = Bonus (give/take or Bonustime)`,
   },
   {
     id: 22,

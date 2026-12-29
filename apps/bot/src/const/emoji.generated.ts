@@ -1,7 +1,7 @@
-/* 🛠️ This file was generated with `activityrank emoji deploy` on Wed Aug 13 2025. */
+/* 🛠️ This file was generated with `Husky emoji deploy` on Sat Dec 26 2026. */
 
 export type EmojiNames =
-  | 'activityrank'
+  | 'Husky'
   | 'level'
   | 'yes'
   | 'no'
@@ -10,8 +10,19 @@ export type EmojiNames =
   | 'message'
   | 'voice'
   | 'invite'
-  | 'upvote'
+  | 'heart'
   | 'bonus'
   | 'store'
-  | 'leaderboard'
-  | 'rank';
+  | 'crown_gold'
+  | 'crown_silver'
+  | 'crown_bronze'
+  | 'warning'
+  | 'arrow_left'
+  | 'arrow_right'
+  | 'cooldown'
+  | 'refresh'
+  | 'search'
+  | 'dot'
+  | 'settings'
+  | 'types'
+  | 'gift';

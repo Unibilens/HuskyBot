@@ -54,7 +54,7 @@ async function sendAskForPremiumRequest(interaction: ChatInputCommandInteraction
           ),
           {
             type: ComponentType.TextDisplay,
-            content: `### ${emoji('activityrank')} Thank you for your support!`,
+            content: `### ${emoji('Husky')} Thank you for your support!`,
           },
         ],
         accentColor: 0x36608e,
